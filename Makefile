@@ -12,8 +12,8 @@ source/loader.o: source/loader.asm
 source/kmain.o: source/kmain.c
 	$(CC) $(CFLAGS) $< -o $@
 
-kernel.elf: source/loader.o source/kmain.o source/link.ld
-	ld -T source/link.ld -melf_i386 source/loader.o source/kmain.o -o kernel.elf
+kernel.elf: source/loader.o source/kmain.o source/io.o drivers/frame_buffer.o source/link.ld
+	ld -T source/link.ld -melf_i386 source/loader.o source/kmain.o source/io.o drivers/frame_buffer.o -o kernel.elf
 
 os.iso: kernel.elf iso/boot/grub/menu.lst iso/boot/grub/stage2_eltorito
 	cp kernel.elf iso/boot/kernel.elf
@@ -23,7 +23,13 @@ run: os.iso
 	qemu-system-i386 -nographic -boot d -cdrom os.iso -m 32 -d cpu -D logQ.txt
 
 clean:
-	rm -f source/*.o kernel.elf os.iso iso/boot/kernel.elf logQ.txt
+	rm -f source/*.o drivers/*.o kernel.elf os.iso iso/boot/kernel.elf logQ.txt
 
 .PHONY: all run clean
 
+
+source/io.o: source/io.asm
+	$(AS) -f elf $< -o $@
+
+drivers/frame_buffer.o: drivers/frame_buffer.c drivers/frame_buffer.h source/io.h
+	$(CC) $(CFLAGS) $< -o $@
