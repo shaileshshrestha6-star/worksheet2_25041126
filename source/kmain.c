@@ -1,3 +1,5 @@
+#include "../drivers/terminal.h"
+#include "../drivers/input.h"
 #include "../drivers/interrupts.h"
 #include "io.h"
 #include "../drivers/pic.h"
@@ -34,5 +36,6 @@ void kmain(void)
     interrupts_install_idt();
     outb(PIC_1_DATA, 0xFD);
     __asm__ volatile("sti");
+    terminal_run();
 }
 

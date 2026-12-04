@@ -12,8 +12,8 @@ source/loader.o: source/loader.asm
 source/kmain.o: source/kmain.c
 	$(CC) $(CFLAGS) $< -o $@
 
-kernel.elf: source/loader.o source/kmain.o source/io.o drivers/frame_buffer.o drivers/pic.o drivers/keyboard.o drivers/input.o drivers/interrupts.o source/interrupts.o source/link.ld
-	ld -T source/link.ld -melf_i386 source/loader.o source/kmain.o source/io.o drivers/frame_buffer.o drivers/pic.o drivers/keyboard.o drivers/input.o drivers/interrupts.o source/interrupts.o -o kernel.elf
+kernel.elf: source/loader.o source/kmain.o source/io.o drivers/frame_buffer.o drivers/pic.o drivers/keyboard.o drivers/input.o drivers/terminal.o drivers/interrupts.o source/interrupts.o source/link.ld
+	ld -T source/link.ld -melf_i386 source/loader.o source/kmain.o source/io.o drivers/frame_buffer.o drivers/pic.o drivers/keyboard.o drivers/input.o drivers/terminal.o drivers/interrupts.o source/interrupts.o -o kernel.elf
 
 os.iso: kernel.elf iso/boot/grub/menu.lst iso/boot/grub/stage2_eltorito
 	cp kernel.elf iso/boot/kernel.elf
@@ -47,4 +47,7 @@ drivers/keyboard.o: drivers/keyboard.c drivers/keyboard.h source/io.h
 	$(CC) $(CFLAGS) $< -o $@
 
 drivers/input.o: drivers/input.c drivers/input.h
+	$(CC) $(CFLAGS) $< -o $@
+
+drivers/terminal.o: drivers/terminal.c drivers/terminal.h drivers/input.h drivers/frame_buffer.h
 	$(CC) $(CFLAGS) $< -o $@
