@@ -1,4 +1,5 @@
 #include "interrupts.h"
+#include "input.h"
 #include "keyboard.h"
 #include "../source/io.h"
 #include "frame_buffer.h"
@@ -37,6 +38,8 @@ void interrupt_handler(struct cpu_state cpu, u32int interrupt)
     if (interrupt == INTERRUPTS_KEYBOARD) {
         unsigned char scan = keyboard_read_scan_code();
         unsigned char ascii = keyboard_scan_code_to_ascii(scan);
+        if (ascii != 0)
+            input_push(ascii);
 
         static int x = 0;
         static int y = 5;
