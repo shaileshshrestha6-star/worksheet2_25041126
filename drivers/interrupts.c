@@ -1,4 +1,5 @@
 #include "interrupts.h"
+#include "keyboard.h"
 #include "../source/io.h"
 #include "frame_buffer.h"
 #include "pic.h"
@@ -34,11 +35,36 @@ void interrupt_handler(struct cpu_state cpu, u32int interrupt)
     (void)cpu;
 
     if (interrupt == INTERRUPTS_KEYBOARD) {
-        unsigned char scan = inb(0x60);
+        unsigned char scan = keyboard_read_scan_code();
+        unsigned char ascii = keyboard_scan_code_to_ascii(scan);
 
-        fb_write_string(0, 5, "Scan code:     ", 15);
-        fb_write_number(11, 5, scan, 15);
+        static int x = 0;
+        static int y = 5;
+        if (ascii == 8) {
+            if (x > 0) {
+                x--;
+                fb_write_cell(x, y, 32, 15);
+                fb_move_cursor(x, y);
+            }
+        } else if (ascii == 10) {
+            x = 0;
+            y++;
+            fb_move_cursor(x, y);
+        } else if (ascii >= 32 && x < 80) {
+            fb_write_cell(x++, y, ascii, 15);
+            fb_move_cursor(x, y);
+        }
 
+        if (x >= 80) {
+            x = 0;
+            y++;
+        }
+        if (y >= 25) {
+            fb_clear(15);
+            x = 0;
+            y = 0;
+        }
+        fb_move_cursor(x, y);
         pic_acknowledge(interrupt);
     }
 }
