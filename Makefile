@@ -12,8 +12,8 @@ source/loader.o: source/loader.asm
 source/kmain.o: source/kmain.c
 	$(CC) $(CFLAGS) $< -o $@
 
-kernel.elf: source/loader.o source/kmain.o source/io.o drivers/frame_buffer.o source/link.ld
-	ld -T source/link.ld -melf_i386 source/loader.o source/kmain.o source/io.o drivers/frame_buffer.o -o kernel.elf
+kernel.elf: source/loader.o source/kmain.o source/io.o drivers/frame_buffer.o drivers/pic.o drivers/interrupts.o source/interrupts.o source/link.ld
+	ld -T source/link.ld -melf_i386 source/loader.o source/kmain.o source/io.o drivers/frame_buffer.o drivers/pic.o drivers/interrupts.o source/interrupts.o -o kernel.elf
 
 os.iso: kernel.elf iso/boot/grub/menu.lst iso/boot/grub/stage2_eltorito
 	cp kernel.elf iso/boot/kernel.elf
@@ -33,3 +33,12 @@ source/io.o: source/io.asm
 
 drivers/frame_buffer.o: drivers/frame_buffer.c drivers/frame_buffer.h source/io.h
 	$(CC) $(CFLAGS) $< -o $@
+
+drivers/pic.o: drivers/pic.c drivers/pic.h drivers/types.h source/io.h
+	$(CC) $(CFLAGS) $< -o $@
+
+drivers/interrupts.o: drivers/interrupts.c drivers/interrupts.h drivers/pic.h drivers/frame_buffer.h source/io.h
+	$(CC) $(CFLAGS) $< -o $@
+
+source/interrupts.o: source/interrupts.asm
+	$(AS) -f elf $< -o $@

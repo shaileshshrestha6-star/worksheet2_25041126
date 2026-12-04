@@ -1,3 +1,6 @@
+#include "../drivers/interrupts.h"
+#include "io.h"
+#include "../drivers/pic.h"
 #include "../drivers/frame_buffer.h"
 
 volatile int sum_result;
@@ -28,5 +31,8 @@ void kmain(void)
     fb_write_string(0, 0, "Framebuffer test", fb_colour(10, 0));
     fb_write_number(0, 2, sum_result, fb_colour(15, 0));
     fb_move_cursor(0, 3);
+    interrupts_install_idt();
+    outb(PIC_1_DATA, 0xFD);
+    __asm__ volatile("sti");
 }
 
